@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "time"
+
 module ServiceMesh
   KINDS = %i[route topic].freeze
 
@@ -81,6 +83,29 @@ module ServiceMesh
   Message = Data.define(:target, :metadata, :payload) do
     def initialize(target:, metadata: {}, payload: "")
       super(target: target, metadata: metadata.to_h.freeze, payload: payload.to_s.b.freeze)
+    end
+
+    # The handler's deadline from DEADLINE_KEY, as a Time, or nil when the
+    # message has none or it does not parse.
+    def deadline
+      value = metadata[DEADLINE_KEY]
+      value && Time.iso8601(value)
+    rescue ArgumentError
+      nil
+    end
+
+    # Whether the message's deadline has passed. A message with DEADLINE_KEY
+    # compares it with now. A request about to be sent, with TIMEOUT_KEY and
+    # no DEADLINE_KEY, is expired when its timeout is no more than its
+    # DEADLINE_OFFSET_KEY, because its handler's deadline would fall before
+    # the request arrived.
+    def expired?
+      if (d = deadline)
+        return Time.now >= d
+      end
+      timeout = Integer(metadata[TIMEOUT_KEY].to_s, 10, exception: false)
+      return false if timeout.nil?
+      timeout <= Integer(metadata.fetch(DEADLINE_OFFSET_KEY, "0"), 10, exception: false).to_i
     end
   end
 
