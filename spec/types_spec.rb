@@ -46,6 +46,49 @@ RSpec.describe ServiceMesh::Message do
     m = described_class.new(target: target)
     expect([m.payload, m.metadata]).to eq(["", {}])
   end
+
+  def message(metadata)
+    described_class.new(target: target, metadata: metadata)
+  end
+
+  describe "#deadline" do
+    it "parses DEADLINE_KEY" do
+      m = message(ServiceMesh::DEADLINE_KEY => "2026-12-03T15:04:05.120000000Z")
+      expect(m.deadline).to eq(Time.utc(2026, 12, 3, 15, 4, 5.12r))
+    end
+
+    it "is nil without DEADLINE_KEY" do
+      expect(message({}).deadline).to be_nil
+    end
+
+    it "is nil when DEADLINE_KEY does not parse" do
+      expect(message(ServiceMesh::DEADLINE_KEY => "soon").deadline).to be_nil
+    end
+  end
+
+  describe "#expired?" do
+    it "is true when DEADLINE_KEY has passed" do
+      expect(message(ServiceMesh::DEADLINE_KEY => (Time.now - 1).utc.iso8601(9))).to be_expired
+    end
+
+    it "is false when DEADLINE_KEY is in the future" do
+      expect(message(ServiceMesh::DEADLINE_KEY => (Time.now + 60).utc.iso8601(9))).not_to be_expired
+    end
+
+    it "is true when TIMEOUT_KEY is no more than DEADLINE_OFFSET_KEY" do
+      equal = message(ServiceMesh::TIMEOUT_KEY => "50", ServiceMesh::DEADLINE_OFFSET_KEY => "50")
+      less = message(ServiceMesh::TIMEOUT_KEY => "40", ServiceMesh::DEADLINE_OFFSET_KEY => "50")
+      expect([equal, less]).to all(be_expired)
+    end
+
+    it "is false when TIMEOUT_KEY is more than DEADLINE_OFFSET_KEY" do
+      expect(message(ServiceMesh::TIMEOUT_KEY => "51", ServiceMesh::DEADLINE_OFFSET_KEY => "50")).not_to be_expired
+    end
+
+    it "is false with neither DEADLINE_KEY nor TIMEOUT_KEY" do
+      expect(message({})).not_to be_expired
+    end
+  end
 end
 
 RSpec.describe ServiceMesh::ServiceMap do

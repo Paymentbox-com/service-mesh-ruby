@@ -24,6 +24,10 @@ Requires Ruby 3.3 or newer. The gem has no runtime dependencies.
 - Target Kinds are implemented as `:route` and `:topic`. A `Target` built with a kind outside the two
   raises `KindMismatch`.
 - `Message#payload` is always `Encoding::BINARY`.
+- `Message#deadline` returns the message's `DEADLINE_KEY` as a `Time`, or `nil` when it is missing
+  or does not parse.
+- `Message#expired?` is true when the message's `DEADLINE_KEY` has passed, or, on a request about to
+  be sent, when its `TIMEOUT_KEY` is no more than its `DEADLINE_OFFSET_KEY`.
 - `Target#same_channel?` compares segments and kind and ignores metadata.
 - The configuration key the specification defines, `DEPLOYMENT_GROUP_KEY`, which is runtime
   configuration.
