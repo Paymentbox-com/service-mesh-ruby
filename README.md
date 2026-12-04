@@ -1,6 +1,6 @@
 # service-mesh-ruby
 
-This version implements the Service Mesh API Specification v0.4.0.
+This library implements the Service Mesh API Specification v0.5.0.
 
 service-mesh-ruby is the Ruby contract for the
 [Service Mesh API Specification](https://github.com/Paymentbox-com/service-mesh-api).
@@ -30,8 +30,8 @@ Requires Ruby 3.3 or newer. The gem has no runtime dependencies.
 - The consumer group is the `consumer_group` member of `Endpoint` and `Subscriber`, defaulting to
   `nil`. `CONSUMER_GROUP_NONE` is the value for no group.
 - The reserved metadata prefix `RESERVED_PREFIX` (`Mesh-`).
-- The metadata keys the specification defines: `HANDLER_ERROR_KEY`, `TIMEOUT_KEY`, `DEADLINE_KEY`,
-  `DELIVERY_ATTEMPT_KEY`, and `MESSAGE_ID_KEY`.
+- The metadata keys the specification defines: `HANDLER_ERROR_KEY`, `TIMEOUT_KEY`,
+  `DEADLINE_OFFSET_KEY`, `DEADLINE_KEY`, `DELIVERY_ATTEMPT_KEY`, and `MESSAGE_ID_KEY`.
 - The errors defined by the specification as `ServiceMesh::Error`: `ServiceMesh::KindMismatch`,
   `ServiceMesh::InvalidTarget`, and `ServiceMesh::NoDeploymentGroup`.
 - A conformance suite a transport runs against its own `Client` and

@@ -26,9 +26,15 @@ module ServiceMesh
   # caller waits for the reply, as a whole number of milliseconds.
   TIMEOUT_KEY = "Mesh-Timeout"
 
+  # Set by the requesting transport on a request. The value is how much
+  # earlier than the timeout the handler's deadline falls, as a whole number
+  # of milliseconds. Absent means 0.
+  DEADLINE_OFFSET_KEY = "Mesh-Deadline-Offset"
+
   # Set by the receiving transport on a message it hands to a handler. The
   # value is when the handler's result stops mattering, in RFC 3339 with
-  # fractional seconds.
+  # fractional seconds. For a request it is the arrival time plus the
+  # timeout, minus the offset when the request carries one.
   DEADLINE_KEY = "Mesh-Deadline"
 
   # Set by the receiving transport on a message it hands to a handler. The
